@@ -7,6 +7,7 @@ import {
   RefreshControl,
   Pressable,
   Platform,
+  useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -19,6 +20,7 @@ import {
   Contact,
   Transaction,
 } from "@/lib/storage";
+import { fs, scale, getHorizontalPadding, getCardPadding } from "@/lib/responsive";
 
 interface ContactReport {
   contact: Contact;
@@ -30,6 +32,7 @@ interface ContactReport {
 
 export default function ReportsScreen() {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const [refreshing, setRefreshing] = useState(false);
   const [reports, setReports] = useState<ContactReport[]>([]);
   const [totalDebit, setTotalDebit] = useState(0);
@@ -100,6 +103,10 @@ export default function ReportsScreen() {
   const netBalance = totalDebit - totalCredit;
 
   const webTopInset = Platform.OS === "web" ? 67 : 0;
+  const isTablet = width >= 768;
+  const hPad = getHorizontalPadding();
+  const cPad = getCardPadding();
+  const avatarSize = scale(40);
 
   return (
     <View style={styles.container}>
@@ -107,8 +114,10 @@ export default function ReportsScreen() {
         contentContainerStyle={[
           styles.scrollContent,
           {
-            paddingTop: insets.top + 16 + webTopInset,
-            paddingBottom: insets.bottom + 100,
+            paddingTop: insets.top + scale(16) + webTopInset,
+            paddingBottom: insets.bottom + scale(100),
+            paddingHorizontal: hPad,
+            ...(isTablet ? { alignSelf: "center", maxWidth: 600, width: "100%" } : {}),
           },
         ]}
         refreshControl={
@@ -116,40 +125,40 @@ export default function ReportsScreen() {
         }
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.headerTitle}>التقارير</Text>
+        <Text style={[styles.headerTitle, { fontSize: fs(28), marginBottom: scale(20) }]}>التقارير</Text>
 
-        <View style={styles.statsRow}>
-          <View style={[styles.statCard, { backgroundColor: Colors.successLight }]}>
-            <Ionicons name="trending-up" size={24} color={Colors.success} />
-            <Text style={[styles.statAmount, { color: Colors.success }]}>
+        <View style={[styles.statsRow, { gap: scale(12), marginBottom: scale(12) }]}>
+          <View style={[styles.statCard, { backgroundColor: Colors.successLight, borderRadius: scale(16), padding: cPad }]}>
+            <Ionicons name="trending-up" size={scale(24)} color={Colors.success} />
+            <Text style={[styles.statAmount, { color: Colors.success, fontSize: fs(19) }]}>
               {formatAmount(totalDebit)}
             </Text>
-            <Text style={styles.statLabel}>اجمالي المدين</Text>
-            <Text style={styles.statCount}>{debtorsCount} شخص</Text>
+            <Text style={[styles.statLabel, { fontSize: fs(13) }]}>اجمالي المدين</Text>
+            <Text style={[styles.statCount, { fontSize: fs(11) }]}>{debtorsCount} شخص</Text>
           </View>
-          <View style={[styles.statCard, { backgroundColor: Colors.dangerLight }]}>
-            <Ionicons name="trending-down" size={24} color={Colors.danger} />
-            <Text style={[styles.statAmount, { color: Colors.danger }]}>
+          <View style={[styles.statCard, { backgroundColor: Colors.dangerLight, borderRadius: scale(16), padding: cPad }]}>
+            <Ionicons name="trending-down" size={scale(24)} color={Colors.danger} />
+            <Text style={[styles.statAmount, { color: Colors.danger, fontSize: fs(19) }]}>
               {formatAmount(totalCredit)}
             </Text>
-            <Text style={styles.statLabel}>اجمالي الدائن</Text>
-            <Text style={styles.statCount}>{creditorsCount} شخص</Text>
+            <Text style={[styles.statLabel, { fontSize: fs(13) }]}>اجمالي الدائن</Text>
+            <Text style={[styles.statCount, { fontSize: fs(11) }]}>{creditorsCount} شخص</Text>
           </View>
         </View>
 
-        <View style={styles.netCard}>
-          <Text style={styles.netLabel}>صافي الرصيد</Text>
+        <View style={[styles.netCard, { borderRadius: scale(16), padding: scale(20), marginBottom: scale(20) }]}>
+          <Text style={[styles.netLabel, { fontSize: fs(14) }]}>صافي الرصيد</Text>
           <Text
             style={[
               styles.netAmount,
-              { color: netBalance >= 0 ? Colors.success : Colors.danger },
+              { color: netBalance >= 0 ? Colors.success : Colors.danger, fontSize: fs(26) },
             ]}
           >
             {netBalance >= 0 ? "+" : "-"} {formatAmount(netBalance)}
           </Text>
         </View>
 
-        <View style={styles.filterRow}>
+        <View style={[styles.filterRow, { gap: scale(8), marginBottom: scale(16) }]}>
           {[
             { key: "all" as const, label: "الكل" },
             { key: "debtors" as const, label: "مدينون" },
@@ -159,6 +168,7 @@ export default function ReportsScreen() {
               key={f.key}
               style={[
                 styles.filterChip,
+                { paddingHorizontal: scale(16), paddingVertical: scale(8), borderRadius: scale(20) },
                 filter === f.key && styles.filterChipActive,
               ]}
               onPress={() => setFilter(f.key)}
@@ -166,6 +176,7 @@ export default function ReportsScreen() {
               <Text
                 style={[
                   styles.filterChipText,
+                  { fontSize: fs(13) },
                   filter === f.key && styles.filterChipTextActive,
                 ]}
               >
@@ -181,6 +192,7 @@ export default function ReportsScreen() {
               key={report.contact.id}
               style={({ pressed }) => [
                 styles.reportCard,
+                { padding: cPad, borderRadius: scale(16), marginBottom: scale(12) },
                 pressed && { opacity: 0.7 },
               ]}
               onPress={() =>
@@ -190,15 +202,15 @@ export default function ReportsScreen() {
                 })
               }
             >
-              <View style={styles.reportHeader}>
-                <View style={styles.reportAvatar}>
-                  <Text style={styles.reportAvatarText}>
+              <View style={[styles.reportHeader, { marginBottom: scale(12) }]}>
+                <View style={[styles.reportAvatar, { width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2 }]}>
+                  <Text style={[styles.reportAvatarText, { fontSize: fs(16) }]}>
                     {report.contact.name.charAt(0)}
                   </Text>
                 </View>
-                <View style={styles.reportInfo}>
-                  <Text style={styles.reportName}>{report.contact.name}</Text>
-                  <Text style={styles.reportMeta}>
+                <View style={[styles.reportInfo, { marginLeft: scale(12) }]}>
+                  <Text style={[styles.reportName, { fontSize: fs(15) }]}>{report.contact.name}</Text>
+                  <Text style={[styles.reportMeta, { fontSize: fs(12) }]}>
                     {report.transactionCount} معاملة
                   </Text>
                 </View>
@@ -208,6 +220,7 @@ export default function ReportsScreen() {
                     {
                       color:
                         report.balance >= 0 ? Colors.success : Colors.danger,
+                      fontSize: fs(16),
                     },
                   ]}
                 >
@@ -215,19 +228,20 @@ export default function ReportsScreen() {
                   {formatAmount(report.balance)}
                 </Text>
               </View>
-              <View style={styles.reportBar}>
+              <View style={[styles.reportBar, { gap: scale(6) }]}>
                 <View style={styles.reportBarRow}>
-                  <Text style={styles.reportBarLabel}>مدين</Text>
-                  <Text style={[styles.reportBarValue, { color: Colors.success }]}>
+                  <Text style={[styles.reportBarLabel, { fontSize: fs(12) }]}>مدين</Text>
+                  <Text style={[styles.reportBarValue, { color: Colors.success, fontSize: fs(12) }]}>
                     {formatAmount(report.totalDebit)}
                   </Text>
                 </View>
-                <View style={styles.barTrack}>
+                <View style={[styles.barTrack, { height: scale(6), borderRadius: scale(3) }]}>
                   <View
                     style={[
                       styles.barFill,
                       {
                         backgroundColor: Colors.success,
+                        borderRadius: scale(3),
                         width: `${
                           report.totalDebit + report.totalCredit > 0
                             ? (report.totalDebit /
@@ -240,8 +254,8 @@ export default function ReportsScreen() {
                   />
                 </View>
                 <View style={styles.reportBarRow}>
-                  <Text style={styles.reportBarLabel}>دائن</Text>
-                  <Text style={[styles.reportBarValue, { color: Colors.danger }]}>
+                  <Text style={[styles.reportBarLabel, { fontSize: fs(12) }]}>دائن</Text>
+                  <Text style={[styles.reportBarValue, { color: Colors.danger, fontSize: fs(12) }]}>
                     {formatAmount(report.totalCredit)}
                   </Text>
                 </View>
@@ -249,14 +263,14 @@ export default function ReportsScreen() {
             </Pressable>
           ))
         ) : (
-          <View style={styles.emptyState}>
+          <View style={[styles.emptyState, { paddingVertical: scale(60) }]}>
             <Ionicons
               name="analytics-outline"
-              size={64}
+              size={scale(64)}
               color={Colors.textLight}
             />
-            <Text style={styles.emptyTitle}>لا توجد بيانات</Text>
-            <Text style={styles.emptyText}>
+            <Text style={[styles.emptyTitle, { fontSize: fs(20) }]}>لا توجد بيانات</Text>
+            <Text style={[styles.emptyText, { fontSize: fs(14) }]}>
               اضف معاملات لعرض التقارير
             </Text>
           </View>
@@ -271,68 +285,47 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.background,
   },
-  scrollContent: {
-    paddingHorizontal: 20,
-  },
+  scrollContent: {},
   headerTitle: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 28,
     color: Colors.text,
     textAlign: "right",
-    marginBottom: 20,
   },
   statsRow: {
     flexDirection: "row",
-    gap: 12,
-    marginBottom: 12,
   },
   statCard: {
     flex: 1,
-    borderRadius: 16,
-    padding: 16,
     alignItems: "center",
     gap: 4,
   },
   statAmount: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 20,
   },
   statLabel: {
     fontFamily: "Cairo_600SemiBold",
-    fontSize: 13,
     color: Colors.textSecondary,
   },
   statCount: {
     fontFamily: "Cairo_400Regular",
-    fontSize: 11,
     color: Colors.textLight,
   },
   netCard: {
     backgroundColor: Colors.card,
-    borderRadius: 16,
-    padding: 20,
     alignItems: "center",
-    marginBottom: 20,
   },
   netLabel: {
     fontFamily: "Cairo_600SemiBold",
-    fontSize: 14,
     color: Colors.textSecondary,
   },
   netAmount: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 28,
   },
   filterRow: {
     flexDirection: "row",
-    gap: 8,
-    marginBottom: 16,
     justifyContent: "flex-end",
   },
   filterChip: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
     backgroundColor: Colors.card,
     borderWidth: 1,
     borderColor: Colors.border,
@@ -343,7 +336,6 @@ const styles = StyleSheet.create({
   },
   filterChipText: {
     fontFamily: "Cairo_600SemiBold",
-    fontSize: 13,
     color: Colors.textSecondary,
   },
   filterChipTextActive: {
@@ -351,86 +343,64 @@ const styles = StyleSheet.create({
   },
   reportCard: {
     backgroundColor: Colors.card,
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 12,
   },
   reportHeader: {
     flexDirection: "row",
     alignItems: "center",
-    marginBottom: 12,
   },
   reportAvatar: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
     backgroundColor: Colors.primaryLight,
     justifyContent: "center",
     alignItems: "center",
   },
   reportAvatarText: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 16,
     color: Colors.primary,
   },
   reportInfo: {
     flex: 1,
-    marginLeft: 12,
   },
   reportName: {
     fontFamily: "Cairo_600SemiBold",
-    fontSize: 15,
     color: Colors.text,
   },
   reportMeta: {
     fontFamily: "Cairo_400Regular",
-    fontSize: 12,
     color: Colors.textSecondary,
   },
   reportBalance: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 16,
   },
-  reportBar: {
-    gap: 6,
-  },
+  reportBar: {},
   reportBarRow: {
     flexDirection: "row",
     justifyContent: "space-between",
   },
   reportBarLabel: {
     fontFamily: "Cairo_400Regular",
-    fontSize: 12,
     color: Colors.textSecondary,
   },
   reportBarValue: {
     fontFamily: "Cairo_600SemiBold",
-    fontSize: 12,
   },
   barTrack: {
-    height: 6,
-    borderRadius: 3,
     backgroundColor: Colors.dangerLight,
     overflow: "hidden",
   },
   barFill: {
     height: "100%",
-    borderRadius: 3,
   },
   emptyState: {
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 60,
     gap: 12,
   },
   emptyTitle: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 20,
     color: Colors.text,
   },
   emptyText: {
     fontFamily: "Cairo_400Regular",
-    fontSize: 14,
     color: Colors.textSecondary,
     textAlign: "center",
   },

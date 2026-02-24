@@ -7,6 +7,7 @@ import {
   RefreshControl,
   Platform,
   Pressable,
+  useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -19,6 +20,7 @@ import {
   Contact,
   Transaction,
 } from "@/lib/storage";
+import { fs, scale, getHorizontalPadding, getCardPadding } from "@/lib/responsive";
 
 interface ContactSummary {
   contact: Contact;
@@ -28,6 +30,7 @@ interface ContactSummary {
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const [refreshing, setRefreshing] = useState(false);
   const [totalDebit, setTotalDebit] = useState(0);
   const [totalCredit, setTotalCredit] = useState(0);
@@ -97,6 +100,11 @@ export default function HomeScreen() {
   };
 
   const webTopInset = Platform.OS === "web" ? 67 : 0;
+  const isTablet = width >= 768;
+  const hPad = getHorizontalPadding();
+  const cPad = getCardPadding();
+  const avatarSize = scale(44);
+  const iconSize = scale(40);
 
   return (
     <View style={styles.container}>
@@ -104,8 +112,10 @@ export default function HomeScreen() {
         contentContainerStyle={[
           styles.scrollContent,
           {
-            paddingTop: insets.top + 16 + webTopInset,
-            paddingBottom: insets.bottom + 100,
+            paddingTop: insets.top + scale(16) + webTopInset,
+            paddingBottom: insets.bottom + scale(100),
+            paddingHorizontal: hPad,
+            ...(isTablet ? { alignSelf: "center", maxWidth: 600, width: "100%" } : {}),
           },
         ]}
         refreshControl={
@@ -113,36 +123,36 @@ export default function HomeScreen() {
         }
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.headerTitle}>دفتر الحسابات</Text>
-        <Text style={styles.headerSubtitle}>ملخص الحسابات</Text>
+        <Text style={[styles.headerTitle, { fontSize: fs(28) }]}>دفتر الحسابات</Text>
+        <Text style={[styles.headerSubtitle, { fontSize: fs(14), marginBottom: scale(20) }]}>ملخص الحسابات</Text>
 
-        <View style={styles.balanceCard}>
-          <Text style={styles.balanceLabel}>الرصيد الصافي</Text>
+        <View style={[styles.balanceCard, { borderRadius: scale(20), padding: scale(24), marginBottom: scale(24) }]}>
+          <Text style={[styles.balanceLabel, { fontSize: fs(14) }]}>الرصيد الصافي</Text>
           <Text
             style={[
               styles.balanceAmount,
-              { color: netBalance >= 0 ? Colors.success : Colors.danger },
+              { color: netBalance >= 0 ? Colors.success : Colors.danger, fontSize: fs(34) },
             ]}
           >
             {netBalance >= 0 ? "+" : "-"} {formatAmount(netBalance)}
           </Text>
-          <View style={styles.balanceRow}>
+          <View style={[styles.balanceRow, { marginTop: scale(16), paddingTop: scale(16) }]}>
             <View style={styles.balanceItem}>
               <View
-                style={[styles.balanceDot, { backgroundColor: Colors.success }]}
+                style={[styles.balanceDot, { backgroundColor: Colors.success, width: scale(8), height: scale(8), borderRadius: scale(4) }]}
               />
-              <Text style={styles.balanceItemLabel}>لك (مدين)</Text>
-              <Text style={[styles.balanceItemAmount, { color: Colors.success }]}>
+              <Text style={[styles.balanceItemLabel, { fontSize: fs(12) }]}>لك (مدين)</Text>
+              <Text style={[styles.balanceItemAmount, { color: Colors.success, fontSize: fs(17) }]}>
                 {formatAmount(totalDebit)}
               </Text>
             </View>
             <View style={styles.balanceDivider} />
             <View style={styles.balanceItem}>
               <View
-                style={[styles.balanceDot, { backgroundColor: Colors.danger }]}
+                style={[styles.balanceDot, { backgroundColor: Colors.danger, width: scale(8), height: scale(8), borderRadius: scale(4) }]}
               />
-              <Text style={styles.balanceItemLabel}>عليك (دائن)</Text>
-              <Text style={[styles.balanceItemAmount, { color: Colors.danger }]}>
+              <Text style={[styles.balanceItemLabel, { fontSize: fs(12) }]}>عليك (دائن)</Text>
+              <Text style={[styles.balanceItemAmount, { color: Colors.danger, fontSize: fs(17) }]}>
                 {formatAmount(totalCredit)}
               </Text>
             </View>
@@ -150,13 +160,14 @@ export default function HomeScreen() {
         </View>
 
         {topContacts.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>اعلى الحسابات</Text>
+          <View style={[styles.section, { marginBottom: scale(24) }]}>
+            <Text style={[styles.sectionTitle, { fontSize: fs(18), marginBottom: scale(12) }]}>اعلى الحسابات</Text>
             {topContacts.map((item) => (
               <Pressable
                 key={item.contact.id}
                 style={({ pressed }) => [
                   styles.contactCard,
+                  { padding: cPad, borderRadius: scale(14), marginBottom: scale(8) },
                   pressed && { opacity: 0.7 },
                 ]}
                 onPress={() =>
@@ -166,14 +177,14 @@ export default function HomeScreen() {
                   })
                 }
               >
-                <View style={styles.contactAvatar}>
-                  <Text style={styles.contactAvatarText}>
+                <View style={[styles.contactAvatar, { width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2 }]}>
+                  <Text style={[styles.contactAvatarText, { fontSize: fs(18) }]}>
                     {item.contact.name.charAt(0)}
                   </Text>
                 </View>
-                <View style={styles.contactInfo}>
-                  <Text style={styles.contactName}>{item.contact.name}</Text>
-                  <Text style={styles.contactMeta}>
+                <View style={[styles.contactInfo, { marginLeft: scale(12) }]}>
+                  <Text style={[styles.contactName, { fontSize: fs(15) }]}>{item.contact.name}</Text>
+                  <Text style={[styles.contactMeta, { fontSize: fs(12) }]}>
                     {item.transactionCount} معاملة
                   </Text>
                 </View>
@@ -183,6 +194,7 @@ export default function HomeScreen() {
                     {
                       color:
                         item.balance >= 0 ? Colors.success : Colors.danger,
+                      fontSize: fs(16),
                     },
                   ]}
                 >
@@ -194,10 +206,10 @@ export default function HomeScreen() {
         )}
 
         {recentTransactions.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionTitle}>اخر المعاملات</Text>
+          <View style={[styles.section, { marginBottom: scale(24) }]}>
+            <Text style={[styles.sectionTitle, { fontSize: fs(18), marginBottom: scale(12) }]}>اخر المعاملات</Text>
             {recentTransactions.map((t) => (
-              <View key={t.id} style={styles.transactionCard}>
+              <View key={t.id} style={[styles.transactionCard, { padding: cPad, borderRadius: scale(14), marginBottom: scale(8) }]}>
                 <View
                   style={[
                     styles.transactionIcon,
@@ -206,6 +218,9 @@ export default function HomeScreen() {
                         t.type === "debit"
                           ? Colors.successLight
                           : Colors.dangerLight,
+                      width: iconSize,
+                      height: iconSize,
+                      borderRadius: scale(12),
                     },
                   ]}
                 >
@@ -213,15 +228,15 @@ export default function HomeScreen() {
                     name={
                       t.type === "debit" ? "arrow-down" : "arrow-up"
                     }
-                    size={18}
+                    size={scale(18)}
                     color={
                       t.type === "debit" ? Colors.success : Colors.danger
                     }
                   />
                 </View>
-                <View style={styles.transactionInfo}>
-                  <Text style={styles.transactionName}>{t.contactName}</Text>
-                  <Text style={styles.transactionDesc}>
+                <View style={[styles.transactionInfo, { marginLeft: scale(12) }]}>
+                  <Text style={[styles.transactionName, { fontSize: fs(14) }]}>{t.contactName}</Text>
+                  <Text style={[styles.transactionDesc, { fontSize: fs(12) }]}>
                     {t.description || (t.type === "debit" ? "مدين" : "دائن")}
                   </Text>
                 </View>
@@ -232,12 +247,13 @@ export default function HomeScreen() {
                       {
                         color:
                           t.type === "debit" ? Colors.success : Colors.danger,
+                        fontSize: fs(15),
                       },
                     ]}
                   >
                     {t.type === "debit" ? "+" : "-"} {formatAmount(t.amount)}
                   </Text>
-                  <Text style={styles.transactionDate}>
+                  <Text style={[styles.transactionDate, { fontSize: fs(11) }]}>
                     {new Date(t.date).toLocaleDateString("ar-SA")}
                   </Text>
                 </View>
@@ -247,21 +263,22 @@ export default function HomeScreen() {
         )}
 
         {topContacts.length === 0 && recentTransactions.length === 0 && (
-          <View style={styles.emptyState}>
-            <Ionicons name="book-outline" size={64} color={Colors.textLight} />
-            <Text style={styles.emptyTitle}>لا توجد بيانات</Text>
-            <Text style={styles.emptyText}>
+          <View style={[styles.emptyState, { paddingVertical: scale(60) }]}>
+            <Ionicons name="book-outline" size={scale(64)} color={Colors.textLight} />
+            <Text style={[styles.emptyTitle, { fontSize: fs(20) }]}>لا توجد بيانات</Text>
+            <Text style={[styles.emptyText, { fontSize: fs(14), paddingHorizontal: scale(40) }]}>
               ابدا بإضافة جهات اتصال ومعاملات لتتبع حساباتك
             </Text>
             <Pressable
               style={({ pressed }) => [
                 styles.emptyButton,
+                { borderRadius: scale(12), paddingHorizontal: scale(20), paddingVertical: scale(12) },
                 pressed && { opacity: 0.8 },
               ]}
               onPress={() => router.push("/add-contact")}
             >
-              <Ionicons name="add" size={20} color={Colors.white} />
-              <Text style={styles.emptyButtonText}>اضافة جهة اتصال</Text>
+              <Ionicons name="add" size={scale(20)} color={Colors.white} />
+              <Text style={[styles.emptyButtonText, { fontSize: fs(15) }]}>اضافة جهة اتصال</Text>
             </Pressable>
           </View>
         )}
@@ -275,37 +292,27 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.background,
   },
-  scrollContent: {
-    paddingHorizontal: 20,
-  },
+  scrollContent: {},
   headerTitle: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 28,
     color: Colors.text,
     textAlign: "right",
   },
   headerSubtitle: {
     fontFamily: "Cairo_400Regular",
-    fontSize: 14,
     color: Colors.textSecondary,
     textAlign: "right",
-    marginBottom: 20,
   },
   balanceCard: {
     backgroundColor: Colors.primary,
-    borderRadius: 20,
-    padding: 24,
-    marginBottom: 24,
   },
   balanceLabel: {
     fontFamily: "Cairo_600SemiBold",
-    fontSize: 14,
     color: "rgba(255,255,255,0.7)",
     textAlign: "center",
   },
   balanceAmount: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 36,
     color: Colors.white,
     textAlign: "center",
     marginVertical: 8,
@@ -313,8 +320,6 @@ const styles = StyleSheet.create({
   balanceRow: {
     flexDirection: "row",
     justifyContent: "space-around",
-    marginTop: 16,
-    paddingTop: 16,
     borderTopWidth: 1,
     borderTopColor: "rgba(255,255,255,0.2)",
   },
@@ -322,101 +327,71 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 4,
   },
-  balanceDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
+  balanceDot: {},
   balanceItemLabel: {
     fontFamily: "Cairo_400Regular",
-    fontSize: 12,
     color: "rgba(255,255,255,0.7)",
   },
   balanceItemAmount: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 18,
     color: Colors.white,
   },
   balanceDivider: {
     width: 1,
     backgroundColor: "rgba(255,255,255,0.2)",
   },
-  section: {
-    marginBottom: 24,
-  },
+  section: {},
   sectionTitle: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 18,
     color: Colors.text,
     textAlign: "right",
-    marginBottom: 12,
   },
   contactCard: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: Colors.card,
-    borderRadius: 14,
-    padding: 14,
-    marginBottom: 8,
   },
   contactAvatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
     backgroundColor: Colors.primaryLight,
     justifyContent: "center",
     alignItems: "center",
   },
   contactAvatarText: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 18,
     color: Colors.primary,
   },
   contactInfo: {
     flex: 1,
-    marginLeft: 12,
   },
   contactName: {
     fontFamily: "Cairo_600SemiBold",
-    fontSize: 15,
     color: Colors.text,
   },
   contactMeta: {
     fontFamily: "Cairo_400Regular",
-    fontSize: 12,
     color: Colors.textSecondary,
   },
   contactBalance: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 16,
   },
   transactionCard: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: Colors.card,
-    borderRadius: 14,
-    padding: 14,
-    marginBottom: 8,
   },
   transactionIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
     justifyContent: "center",
     alignItems: "center",
   },
   transactionInfo: {
     flex: 1,
-    marginLeft: 12,
   },
   transactionName: {
     fontFamily: "Cairo_600SemiBold",
-    fontSize: 14,
     color: Colors.text,
   },
   transactionDesc: {
     fontFamily: "Cairo_400Regular",
-    fontSize: 12,
     color: Colors.textSecondary,
   },
   transactionRight: {
@@ -424,44 +399,34 @@ const styles = StyleSheet.create({
   },
   transactionAmount: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 15,
   },
   transactionDate: {
     fontFamily: "Cairo_400Regular",
-    fontSize: 11,
     color: Colors.textSecondary,
   },
   emptyState: {
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 60,
     gap: 12,
   },
   emptyTitle: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 20,
     color: Colors.text,
   },
   emptyText: {
     fontFamily: "Cairo_400Regular",
-    fontSize: 14,
     color: Colors.textSecondary,
     textAlign: "center",
-    paddingHorizontal: 40,
   },
   emptyButton: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: Colors.primary,
-    borderRadius: 12,
-    paddingHorizontal: 20,
-    paddingVertical: 12,
     gap: 8,
     marginTop: 8,
   },
   emptyButtonText: {
     fontFamily: "Cairo_600SemiBold",
-    fontSize: 15,
     color: Colors.white,
   },
 });

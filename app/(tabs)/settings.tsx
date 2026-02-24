@@ -8,6 +8,7 @@ import {
   Alert,
   Platform,
   ActivityIndicator,
+  useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -23,9 +24,11 @@ import {
   getContacts,
   getTransactions,
 } from "@/lib/storage";
+import { fs, scale, getHorizontalPadding, getCardPadding } from "@/lib/responsive";
 
 export default function SettingsScreen() {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const [exporting, setExporting] = useState(false);
   const [importing, setImporting] = useState(false);
 
@@ -178,6 +181,10 @@ export default function SettingsScreen() {
   };
 
   const webTopInset = Platform.OS === "web" ? 67 : 0;
+  const isTablet = width >= 768;
+  const hPad = getHorizontalPadding();
+  const cPad = getCardPadding();
+  const iconBoxSize = scale(44);
 
   return (
     <View style={styles.container}>
@@ -185,100 +192,105 @@ export default function SettingsScreen() {
         contentContainerStyle={[
           styles.scrollContent,
           {
-            paddingTop: insets.top + 16 + webTopInset,
-            paddingBottom: insets.bottom + 100,
+            paddingTop: insets.top + scale(16) + webTopInset,
+            paddingBottom: insets.bottom + scale(100),
+            paddingHorizontal: hPad,
+            ...(isTablet ? { alignSelf: "center", maxWidth: 600, width: "100%" } : {}),
           },
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <Text style={styles.headerTitle}>الاعدادات</Text>
+        <Text style={[styles.headerTitle, { fontSize: fs(28), marginBottom: scale(24) }]}>الاعدادات</Text>
 
-        <Text style={styles.sectionTitle}>النسخ الاحتياطي</Text>
+        <Text style={[styles.sectionTitle, { fontSize: fs(16), marginBottom: scale(12) }]}>النسخ الاحتياطي</Text>
 
         <Pressable
           style={({ pressed }) => [
             styles.settingCard,
+            { padding: cPad, borderRadius: scale(14), marginBottom: scale(10) },
             pressed && { opacity: 0.7 },
           ]}
           onPress={handleExport}
           disabled={exporting}
         >
           <View
-            style={[styles.settingIcon, { backgroundColor: Colors.primaryLight }]}
+            style={[styles.settingIcon, { backgroundColor: Colors.primaryLight, width: iconBoxSize, height: iconBoxSize, borderRadius: scale(12) }]}
           >
             {exporting ? (
               <ActivityIndicator color={Colors.primary} size="small" />
             ) : (
-              <Ionicons name="cloud-upload" size={22} color={Colors.primary} />
+              <Ionicons name="cloud-upload" size={scale(22)} color={Colors.primary} />
             )}
           </View>
-          <View style={styles.settingInfo}>
-            <Text style={styles.settingTitle}>تصدير النسخة الاحتياطية</Text>
-            <Text style={styles.settingDesc}>
+          <View style={[styles.settingInfo, { marginLeft: scale(14) }]}>
+            <Text style={[styles.settingTitle, { fontSize: fs(15) }]}>تصدير النسخة الاحتياطية</Text>
+            <Text style={[styles.settingDesc, { fontSize: fs(12) }]}>
               حفظ البيانات كملف JSON لمشاركتها او الاحتفاظ بها
             </Text>
           </View>
-          <Ionicons name="chevron-forward" size={20} color={Colors.textLight} />
+          <Ionicons name="chevron-forward" size={scale(20)} color={Colors.textLight} />
         </Pressable>
 
         <Pressable
           style={({ pressed }) => [
             styles.settingCard,
+            { padding: cPad, borderRadius: scale(14), marginBottom: scale(10) },
             pressed && { opacity: 0.7 },
           ]}
           onPress={handleImport}
           disabled={importing}
         >
           <View
-            style={[styles.settingIcon, { backgroundColor: Colors.accentLight }]}
+            style={[styles.settingIcon, { backgroundColor: Colors.accentLight, width: iconBoxSize, height: iconBoxSize, borderRadius: scale(12) }]}
           >
             {importing ? (
               <ActivityIndicator color={Colors.accent} size="small" />
             ) : (
-              <Ionicons name="cloud-download" size={22} color={Colors.accent} />
+              <Ionicons name="cloud-download" size={scale(22)} color={Colors.accent} />
             )}
           </View>
-          <View style={styles.settingInfo}>
-            <Text style={styles.settingTitle}>استيراد نسخة احتياطية</Text>
-            <Text style={styles.settingDesc}>
+          <View style={[styles.settingInfo, { marginLeft: scale(14) }]}>
+            <Text style={[styles.settingTitle, { fontSize: fs(15) }]}>استيراد نسخة احتياطية</Text>
+            <Text style={[styles.settingDesc, { fontSize: fs(12) }]}>
               استعادة البيانات من ملف JSON محفوظ مسبقا
             </Text>
           </View>
-          <Ionicons name="chevron-forward" size={20} color={Colors.textLight} />
+          <Ionicons name="chevron-forward" size={scale(20)} color={Colors.textLight} />
         </Pressable>
 
-        <Text style={[styles.sectionTitle, { marginTop: 24 }]}>البيانات</Text>
+        <Text style={[styles.sectionTitle, { fontSize: fs(16), marginBottom: scale(12), marginTop: scale(24) }]}>البيانات</Text>
 
         <Pressable
           style={({ pressed }) => [
             styles.settingCard,
+            { padding: cPad, borderRadius: scale(14), marginBottom: scale(10) },
             pressed && { opacity: 0.7 },
           ]}
           onPress={handleClearData}
         >
           <View
-            style={[styles.settingIcon, { backgroundColor: Colors.dangerLight }]}
+            style={[styles.settingIcon, { backgroundColor: Colors.dangerLight, width: iconBoxSize, height: iconBoxSize, borderRadius: scale(12) }]}
           >
-            <Ionicons name="trash" size={22} color={Colors.danger} />
+            <Ionicons name="trash" size={scale(22)} color={Colors.danger} />
           </View>
-          <View style={styles.settingInfo}>
-            <Text style={[styles.settingTitle, { color: Colors.danger }]}>
+          <View style={[styles.settingInfo, { marginLeft: scale(14) }]}>
+            <Text style={[styles.settingTitle, { color: Colors.danger, fontSize: fs(15) }]}>
               حذف جميع البيانات
             </Text>
-            <Text style={styles.settingDesc}>
+            <Text style={[styles.settingDesc, { fontSize: fs(12) }]}>
               مسح جميع الحسابات والمعاملات نهائيا
             </Text>
           </View>
-          <Ionicons name="chevron-forward" size={20} color={Colors.textLight} />
+          <Ionicons name="chevron-forward" size={scale(20)} color={Colors.textLight} />
         </Pressable>
 
-        <View style={styles.aboutSection}>
-          <View style={styles.aboutIcon}>
-            <Ionicons name="book" size={32} color={Colors.primary} />
+        <View style={[styles.aboutSection, { paddingVertical: scale(40) }]}>
+          <View style={[styles.aboutIcon, { width: scale(64), height: scale(64), borderRadius: scale(16), marginBottom: scale(8) }]}>
+            <Ionicons name="book" size={scale(32)} color={Colors.primary} />
           </View>
-          <Text style={styles.aboutTitle}>دفتر الحسابات</Text>
-          <Text style={styles.aboutVersion}>الاصدار 1.0.0</Text>
-          <Text style={styles.aboutDesc}>
+          <Text style={[styles.aboutTitle, { fontSize: fs(20) }]}>دفتر الحسابات</Text>
+          <Text style={[styles.aboutVersion, { fontSize: fs(13) }]}>الاصدار 1.0.0</Text>
+          <Text style={[styles.aboutDesc, { fontSize: fs(14) }]}>
             تطبيق لادارة حسابات الديون والمديونيات
           </Text>
         </View>
@@ -292,80 +304,57 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: Colors.background,
   },
-  scrollContent: {
-    paddingHorizontal: 20,
-  },
+  scrollContent: {},
   headerTitle: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 28,
     color: Colors.text,
     textAlign: "right",
-    marginBottom: 24,
   },
   sectionTitle: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 16,
     color: Colors.textSecondary,
     textAlign: "right",
-    marginBottom: 12,
   },
   settingCard: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: Colors.card,
-    borderRadius: 14,
-    padding: 16,
-    marginBottom: 10,
   },
   settingIcon: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
     justifyContent: "center",
     alignItems: "center",
   },
   settingInfo: {
     flex: 1,
-    marginLeft: 14,
   },
   settingTitle: {
     fontFamily: "Cairo_600SemiBold",
-    fontSize: 15,
     color: Colors.text,
   },
   settingDesc: {
     fontFamily: "Cairo_400Regular",
-    fontSize: 12,
     color: Colors.textSecondary,
     marginTop: 2,
   },
   aboutSection: {
     alignItems: "center",
-    paddingVertical: 40,
     gap: 6,
   },
   aboutIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 16,
     backgroundColor: Colors.primaryLight,
     justifyContent: "center",
     alignItems: "center",
-    marginBottom: 8,
   },
   aboutTitle: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 20,
     color: Colors.text,
   },
   aboutVersion: {
     fontFamily: "Cairo_400Regular",
-    fontSize: 13,
     color: Colors.textLight,
   },
   aboutDesc: {
     fontFamily: "Cairo_400Regular",
-    fontSize: 14,
     color: Colors.textSecondary,
   },
 });

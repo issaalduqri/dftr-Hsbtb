@@ -7,12 +7,15 @@ import {
   Pressable,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
+  useWindowDimensions,
 } from "react-native";
 import { useLocalSearchParams, router } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { Colors } from "@/constants/colors";
 import { addTransaction } from "@/lib/storage";
+import { fs, scale, getHorizontalPadding } from "@/lib/responsive";
 
 export default function AddTransactionScreen() {
   const { contactId, contactName } = useLocalSearchParams<{
@@ -20,6 +23,7 @@ export default function AddTransactionScreen() {
     contactName: string;
   }>();
 
+  const { width } = useWindowDimensions();
   const [type, setType] = useState<"debit" | "credit">("debit");
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
@@ -49,20 +53,31 @@ export default function AddTransactionScreen() {
   };
 
   const isValid = !isNaN(parseFloat(amount)) && parseFloat(amount) > 0;
+  const isTablet = width >= 768;
 
   return (
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
-      <View style={styles.content}>
-        <Text style={styles.title}>معاملة جديدة</Text>
-        <Text style={styles.subtitle}>{contactName}</Text>
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          {
+            padding: scale(24),
+            ...(isTablet ? { alignSelf: "center", maxWidth: 500, width: "100%" } : {}),
+          },
+        ]}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Text style={[styles.title, { fontSize: fs(22) }]}>معاملة جديدة</Text>
+        <Text style={[styles.subtitle, { fontSize: fs(15), marginBottom: scale(20) }]}>{contactName}</Text>
 
-        <View style={styles.typeRow}>
+        <View style={[styles.typeRow, { gap: scale(12), marginBottom: scale(20) }]}>
           <Pressable
             style={[
               styles.typeButton,
+              { paddingVertical: scale(14), borderRadius: scale(12) },
               type === "credit" && styles.typeButtonActiveCredit,
             ]}
             onPress={() => {
@@ -72,12 +87,13 @@ export default function AddTransactionScreen() {
           >
             <Ionicons
               name="arrow-up"
-              size={20}
+              size={scale(20)}
               color={type === "credit" ? Colors.white : Colors.danger}
             />
             <Text
               style={[
                 styles.typeButtonText,
+                { fontSize: fs(14) },
                 type === "credit" && styles.typeButtonTextActive,
               ]}
             >
@@ -87,6 +103,7 @@ export default function AddTransactionScreen() {
           <Pressable
             style={[
               styles.typeButton,
+              { paddingVertical: scale(14), borderRadius: scale(12) },
               type === "debit" && styles.typeButtonActiveDebit,
             ]}
             onPress={() => {
@@ -96,12 +113,13 @@ export default function AddTransactionScreen() {
           >
             <Ionicons
               name="arrow-down"
-              size={20}
+              size={scale(20)}
               color={type === "debit" ? Colors.white : Colors.success}
             />
             <Text
               style={[
                 styles.typeButtonText,
+                { fontSize: fs(14) },
                 type === "debit" && styles.typeButtonTextActive,
               ]}
             >
@@ -110,10 +128,10 @@ export default function AddTransactionScreen() {
           </Pressable>
         </View>
 
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>المبلغ *</Text>
+        <View style={[styles.inputGroup, { marginBottom: scale(16) }]}>
+          <Text style={[styles.label, { fontSize: fs(14), marginBottom: scale(6) }]}>المبلغ *</Text>
           <TextInput
-            style={[styles.input, styles.amountInput]}
+            style={[styles.input, styles.amountInput, { borderRadius: scale(12), padding: scale(14), fontSize: fs(28), paddingVertical: scale(16) }]}
             value={amount}
             onChangeText={setAmount}
             placeholder="0"
@@ -124,10 +142,10 @@ export default function AddTransactionScreen() {
           />
         </View>
 
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>الوصف</Text>
+        <View style={[styles.inputGroup, { marginBottom: scale(16) }]}>
+          <Text style={[styles.label, { fontSize: fs(14), marginBottom: scale(6) }]}>الوصف</Text>
           <TextInput
-            style={styles.input}
+            style={[styles.input, { borderRadius: scale(12), padding: scale(14), fontSize: fs(15) }]}
             value={description}
             onChangeText={setDescription}
             placeholder="اختياري - مثال: ايجار، قرض..."
@@ -136,10 +154,10 @@ export default function AddTransactionScreen() {
           />
         </View>
 
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>التاريخ</Text>
+        <View style={[styles.inputGroup, { marginBottom: scale(16) }]}>
+          <Text style={[styles.label, { fontSize: fs(14), marginBottom: scale(6) }]}>التاريخ</Text>
           <TextInput
-            style={styles.input}
+            style={[styles.input, { borderRadius: scale(12), padding: scale(14), fontSize: fs(15) }]}
             value={date}
             onChangeText={setDate}
             placeholder="YYYY-MM-DD"
@@ -151,6 +169,7 @@ export default function AddTransactionScreen() {
         <Pressable
           style={({ pressed }) => [
             styles.saveButton,
+            { borderRadius: scale(12), padding: scale(16) },
             type === "debit"
               ? { backgroundColor: Colors.success }
               : { backgroundColor: Colors.danger },
@@ -160,7 +179,7 @@ export default function AddTransactionScreen() {
           onPress={handleSave}
           disabled={!isValid || saving}
         >
-          <Text style={styles.saveButtonText}>
+          <Text style={[styles.saveButtonText, { fontSize: fs(16) }]}>
             {saving
               ? "جاري الحفظ..."
               : type === "debit"
@@ -168,7 +187,7 @@ export default function AddTransactionScreen() {
               : "تسجيل دائن"}
           </Text>
         </Pressable>
-      </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
@@ -179,26 +198,20 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.background,
   },
   content: {
-    flex: 1,
-    padding: 24,
+    flexGrow: 1,
   },
   title: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 22,
     color: Colors.text,
     textAlign: "center",
   },
   subtitle: {
     fontFamily: "Cairo_600SemiBold",
-    fontSize: 15,
     color: Colors.primary,
     textAlign: "center",
-    marginBottom: 20,
   },
   typeRow: {
     flexDirection: "row",
-    gap: 12,
-    marginBottom: 20,
   },
   typeButton: {
     flex: 1,
@@ -206,8 +219,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
-    paddingVertical: 14,
-    borderRadius: 12,
     borderWidth: 2,
     borderColor: Colors.border,
     backgroundColor: Colors.card,
@@ -222,40 +233,28 @@ const styles = StyleSheet.create({
   },
   typeButtonText: {
     fontFamily: "Cairo_600SemiBold",
-    fontSize: 14,
     color: Colors.text,
   },
   typeButtonTextActive: {
     color: Colors.white,
   },
-  inputGroup: {
-    marginBottom: 16,
-  },
+  inputGroup: {},
   label: {
     fontFamily: "Cairo_600SemiBold",
-    fontSize: 14,
     color: Colors.textSecondary,
     textAlign: "right",
-    marginBottom: 6,
   },
   input: {
     backgroundColor: Colors.card,
-    borderRadius: 12,
-    padding: 14,
     fontFamily: "Cairo_400Regular",
-    fontSize: 15,
     color: Colors.text,
     borderWidth: 1,
     borderColor: Colors.border,
   },
   amountInput: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 28,
-    paddingVertical: 16,
   },
   saveButton: {
-    borderRadius: 12,
-    padding: 16,
     alignItems: "center",
     marginTop: 8,
   },
@@ -264,7 +263,6 @@ const styles = StyleSheet.create({
   },
   saveButtonText: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 16,
     color: Colors.white,
   },
 });

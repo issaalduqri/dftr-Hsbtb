@@ -8,6 +8,7 @@ import {
   RefreshControl,
   Alert,
   Platform,
+  useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -21,6 +22,7 @@ import {
   deleteContact,
   Contact,
 } from "@/lib/storage";
+import { fs, scale, getHorizontalPadding, getCardPadding } from "@/lib/responsive";
 
 interface ContactWithBalance extends Contact {
   balance: number;
@@ -29,6 +31,7 @@ interface ContactWithBalance extends Contact {
 
 export default function ContactsScreen() {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const [contacts, setContacts] = useState<ContactWithBalance[]>([]);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -92,10 +95,18 @@ export default function ContactsScreen() {
   };
 
   const webTopInset = Platform.OS === "web" ? 67 : 0;
+  const isTablet = width >= 768;
+  const hPad = getHorizontalPadding();
+  const cPad = getCardPadding();
+  const avatarSize = scale(48);
 
   const renderContact = ({ item }: { item: ContactWithBalance }) => (
     <Pressable
-      style={({ pressed }) => [styles.contactCard, pressed && { opacity: 0.7 }]}
+      style={({ pressed }) => [
+        styles.contactCard,
+        { padding: cPad, borderRadius: scale(14), marginBottom: scale(10) },
+        pressed && { opacity: 0.7 },
+      ]}
       onPress={() =>
         router.push({
           pathname: "/contact/[id]",
@@ -104,12 +115,12 @@ export default function ContactsScreen() {
       }
       onLongPress={() => handleDelete(item)}
     >
-      <View style={styles.contactAvatar}>
-        <Text style={styles.contactAvatarText}>{item.name.charAt(0)}</Text>
+      <View style={[styles.contactAvatar, { width: avatarSize, height: avatarSize, borderRadius: avatarSize / 2 }]}>
+        <Text style={[styles.contactAvatarText, { fontSize: fs(20) }]}>{item.name.charAt(0)}</Text>
       </View>
-      <View style={styles.contactInfo}>
-        <Text style={styles.contactName}>{item.name}</Text>
-        <Text style={styles.contactMeta}>
+      <View style={[styles.contactInfo, { marginLeft: scale(14) }]}>
+        <Text style={[styles.contactName, { fontSize: fs(16) }]}>{item.name}</Text>
+        <Text style={[styles.contactMeta, { fontSize: fs(12) }]}>
           {item.transactionCount} معاملة
           {item.phone ? ` - ${item.phone}` : ""}
         </Text>
@@ -118,12 +129,12 @@ export default function ContactsScreen() {
         <Text
           style={[
             styles.contactBalance,
-            { color: item.balance >= 0 ? Colors.success : Colors.danger },
+            { color: item.balance >= 0 ? Colors.success : Colors.danger, fontSize: fs(16) },
           ]}
         >
           {item.balance >= 0 ? "+" : "-"} {formatAmount(item.balance)}
         </Text>
-        <Text style={styles.contactStatus}>
+        <Text style={[styles.contactStatus, { fontSize: fs(11) }]}>
           {item.balance > 0 ? "له عليك" : item.balance < 0 ? "لك عنده" : "متساوي"}
         </Text>
       </View>
@@ -135,16 +146,21 @@ export default function ContactsScreen() {
       <View
         style={[
           styles.header,
-          { paddingTop: insets.top + 16 + webTopInset },
+          {
+            paddingTop: insets.top + scale(16) + webTopInset,
+            paddingHorizontal: hPad,
+            paddingBottom: scale(12),
+            ...(isTablet ? { maxWidth: 600, alignSelf: "center", width: "100%" } : {}),
+          },
         ]}
       >
         <Pressable
           style={({ pressed }) => [pressed && { opacity: 0.7 }]}
           onPress={() => router.push("/add-contact")}
         >
-          <Ionicons name="add-circle" size={28} color={Colors.primary} />
+          <Ionicons name="add-circle" size={scale(28)} color={Colors.primary} />
         </Pressable>
-        <Text style={styles.headerTitle}>الحسابات</Text>
+        <Text style={[styles.headerTitle, { fontSize: fs(24) }]}>الحسابات</Text>
       </View>
 
       <FlatList
@@ -153,28 +169,33 @@ export default function ContactsScreen() {
         keyExtractor={(item) => item.id}
         contentContainerStyle={[
           styles.listContent,
-          { paddingBottom: insets.bottom + 100 },
+          {
+            paddingBottom: insets.bottom + scale(100),
+            paddingHorizontal: hPad,
+            ...(isTablet ? { maxWidth: 600, alignSelf: "center", width: "100%" } : {}),
+          },
         ]}
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
         scrollEnabled={!!contacts.length}
         ListEmptyComponent={
-          <View style={styles.emptyState}>
-            <Ionicons name="people-outline" size={64} color={Colors.textLight} />
-            <Text style={styles.emptyTitle}>لا توجد حسابات</Text>
-            <Text style={styles.emptyText}>
+          <View style={[styles.emptyState, { paddingVertical: scale(80) }]}>
+            <Ionicons name="people-outline" size={scale(64)} color={Colors.textLight} />
+            <Text style={[styles.emptyTitle, { fontSize: fs(20) }]}>لا توجد حسابات</Text>
+            <Text style={[styles.emptyText, { fontSize: fs(14), paddingHorizontal: scale(40) }]}>
               اضف جهات اتصال لتتبع حساباتك المالية
             </Text>
             <Pressable
               style={({ pressed }) => [
                 styles.addButton,
+                { borderRadius: scale(12), paddingHorizontal: scale(20), paddingVertical: scale(12) },
                 pressed && { opacity: 0.8 },
               ]}
               onPress={() => router.push("/add-contact")}
             >
-              <Ionicons name="add" size={20} color={Colors.white} />
-              <Text style={styles.addButtonText}>اضافة جهة اتصال</Text>
+              <Ionicons name="add" size={scale(20)} color={Colors.white} />
+              <Text style={[styles.addButtonText, { fontSize: fs(15) }]}>اضافة جهة اتصال</Text>
             </Pressable>
           </View>
         }
@@ -192,51 +213,36 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    paddingHorizontal: 20,
-    paddingBottom: 12,
     backgroundColor: Colors.background,
   },
   headerTitle: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 24,
     color: Colors.text,
   },
-  listContent: {
-    paddingHorizontal: 20,
-  },
+  listContent: {},
   contactCard: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: Colors.card,
-    borderRadius: 14,
-    padding: 16,
-    marginBottom: 10,
   },
   contactAvatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
     backgroundColor: Colors.primaryLight,
     justifyContent: "center",
     alignItems: "center",
   },
   contactAvatarText: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 20,
     color: Colors.primary,
   },
   contactInfo: {
     flex: 1,
-    marginLeft: 14,
   },
   contactName: {
     fontFamily: "Cairo_600SemiBold",
-    fontSize: 16,
     color: Colors.text,
   },
   contactMeta: {
     fontFamily: "Cairo_400Regular",
-    fontSize: 12,
     color: Colors.textSecondary,
     marginTop: 2,
   },
@@ -245,44 +251,34 @@ const styles = StyleSheet.create({
   },
   contactBalance: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 16,
   },
   contactStatus: {
     fontFamily: "Cairo_400Regular",
-    fontSize: 11,
     color: Colors.textSecondary,
   },
   emptyState: {
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 80,
     gap: 12,
   },
   emptyTitle: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 20,
     color: Colors.text,
   },
   emptyText: {
     fontFamily: "Cairo_400Regular",
-    fontSize: 14,
     color: Colors.textSecondary,
     textAlign: "center",
-    paddingHorizontal: 40,
   },
   addButton: {
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: Colors.primary,
-    borderRadius: 12,
-    paddingHorizontal: 20,
-    paddingVertical: 12,
     gap: 8,
     marginTop: 8,
   },
   addButtonText: {
     fontFamily: "Cairo_600SemiBold",
-    fontSize: 15,
     color: Colors.white,
   },
 });

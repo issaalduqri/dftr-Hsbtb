@@ -7,13 +7,17 @@ import {
   Pressable,
   KeyboardAvoidingView,
   Platform,
+  ScrollView,
+  useWindowDimensions,
 } from "react-native";
 import { router } from "expo-router";
 import * as Haptics from "expo-haptics";
 import { Colors } from "@/constants/colors";
 import { addContact } from "@/lib/storage";
+import { fs, scale, getHorizontalPadding } from "@/lib/responsive";
 
 export default function AddContactScreen() {
+  const { width } = useWindowDimensions();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [notes, setNotes] = useState("");
@@ -37,18 +41,29 @@ export default function AddContactScreen() {
     }
   };
 
+  const isTablet = width >= 768;
+
   return (
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
-      <View style={styles.content}>
-        <Text style={styles.title}>اضافة جهة اتصال</Text>
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          {
+            padding: scale(24),
+            ...(isTablet ? { alignSelf: "center", maxWidth: 500, width: "100%" } : {}),
+          },
+        ]}
+        keyboardShouldPersistTaps="handled"
+      >
+        <Text style={[styles.title, { fontSize: fs(22), marginBottom: scale(24) }]}>اضافة جهة اتصال</Text>
 
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>الاسم *</Text>
+        <View style={[styles.inputGroup, { marginBottom: scale(16) }]}>
+          <Text style={[styles.label, { fontSize: fs(14), marginBottom: scale(6) }]}>الاسم *</Text>
           <TextInput
-            style={styles.input}
+            style={[styles.input, { borderRadius: scale(12), padding: scale(14), fontSize: fs(15) }]}
             value={name}
             onChangeText={setName}
             placeholder="ادخل اسم الشخص"
@@ -58,10 +73,10 @@ export default function AddContactScreen() {
           />
         </View>
 
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>رقم الهاتف</Text>
+        <View style={[styles.inputGroup, { marginBottom: scale(16) }]}>
+          <Text style={[styles.label, { fontSize: fs(14), marginBottom: scale(6) }]}>رقم الهاتف</Text>
           <TextInput
-            style={styles.input}
+            style={[styles.input, { borderRadius: scale(12), padding: scale(14), fontSize: fs(15) }]}
             value={phone}
             onChangeText={setPhone}
             placeholder="اختياري"
@@ -71,10 +86,10 @@ export default function AddContactScreen() {
           />
         </View>
 
-        <View style={styles.inputGroup}>
-          <Text style={styles.label}>ملاحظات</Text>
+        <View style={[styles.inputGroup, { marginBottom: scale(16) }]}>
+          <Text style={[styles.label, { fontSize: fs(14), marginBottom: scale(6) }]}>ملاحظات</Text>
           <TextInput
-            style={[styles.input, styles.textArea]}
+            style={[styles.input, styles.textArea, { borderRadius: scale(12), padding: scale(14), fontSize: fs(15) }]}
             value={notes}
             onChangeText={setNotes}
             placeholder="اختياري"
@@ -89,17 +104,18 @@ export default function AddContactScreen() {
         <Pressable
           style={({ pressed }) => [
             styles.saveButton,
+            { borderRadius: scale(12), padding: scale(16) },
             !name.trim() && styles.saveButtonDisabled,
             pressed && { opacity: 0.8 },
           ]}
           onPress={handleSave}
           disabled={!name.trim() || saving}
         >
-          <Text style={styles.saveButtonText}>
+          <Text style={[styles.saveButtonText, { fontSize: fs(16) }]}>
             {saving ? "جاري الحفظ..." : "حفظ"}
           </Text>
         </Pressable>
-      </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
@@ -110,32 +126,22 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.background,
   },
   content: {
-    flex: 1,
-    padding: 24,
+    flexGrow: 1,
   },
   title: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 22,
     color: Colors.text,
     textAlign: "center",
-    marginBottom: 24,
   },
-  inputGroup: {
-    marginBottom: 16,
-  },
+  inputGroup: {},
   label: {
     fontFamily: "Cairo_600SemiBold",
-    fontSize: 14,
     color: Colors.textSecondary,
     textAlign: "right",
-    marginBottom: 6,
   },
   input: {
     backgroundColor: Colors.card,
-    borderRadius: 12,
-    padding: 14,
     fontFamily: "Cairo_400Regular",
-    fontSize: 15,
     color: Colors.text,
     borderWidth: 1,
     borderColor: Colors.border,
@@ -145,8 +151,6 @@ const styles = StyleSheet.create({
   },
   saveButton: {
     backgroundColor: Colors.primary,
-    borderRadius: 12,
-    padding: 16,
     alignItems: "center",
     marginTop: 8,
   },
@@ -155,7 +159,6 @@ const styles = StyleSheet.create({
   },
   saveButtonText: {
     fontFamily: "Cairo_700Bold",
-    fontSize: 16,
     color: Colors.white,
   },
 });
