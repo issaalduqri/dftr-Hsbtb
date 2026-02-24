@@ -111,53 +111,91 @@ export default function ContactDetailScreen() {
     );
   }
 
+  const handleEditTransaction = (item: Transaction) => {
+    router.push({
+      pathname: "/edit-transaction",
+      params: {
+        transactionId: item.id,
+        contactName: contact?.name || "",
+        initialType: item.type,
+        initialAmount: String(item.amount),
+        initialDescription: item.description || "",
+        initialDate: item.date,
+      },
+    });
+  };
+
   const renderTransaction = ({ item }: { item: Transaction }) => (
-    <Pressable
-      style={({ pressed }) => [
-        styles.transactionCard,
-        pressed && { opacity: 0.7 },
-      ]}
-      onLongPress={() => handleDeleteTransaction(item)}
-    >
-      <View
-        style={[
-          styles.transactionIcon,
-          {
-            backgroundColor:
-              item.type === "debit" ? Colors.successLight : Colors.dangerLight,
-          },
-        ]}
-      >
-        <Ionicons
-          name={item.type === "debit" ? "arrow-down" : "arrow-up"}
-          size={18}
-          color={item.type === "debit" ? Colors.success : Colors.danger}
-        />
-      </View>
-      <View style={styles.transactionInfo}>
-        <Text style={styles.transactionType}>
-          {item.type === "debit" ? "مدين (له)" : "دائن (عليه)"}
-        </Text>
-        {!!item.description && (
-          <Text style={styles.transactionDesc}>{item.description}</Text>
-        )}
-      </View>
-      <View style={styles.transactionRight}>
-        <Text
+    <View style={styles.transactionCard}>
+      <View style={styles.transactionMain}>
+        <View
           style={[
-            styles.transactionAmount,
+            styles.transactionIcon,
             {
-              color: item.type === "debit" ? Colors.success : Colors.danger,
+              backgroundColor:
+                item.type === "debit" ? Colors.successLight : Colors.dangerLight,
             },
           ]}
         >
-          {item.type === "debit" ? "+" : "-"} {formatAmount(item.amount)}
-        </Text>
-        <Text style={styles.transactionDate}>
-          {new Date(item.date).toLocaleDateString("ar-SA")}
-        </Text>
+          <Ionicons
+            name={item.type === "debit" ? "arrow-down" : "arrow-up"}
+            size={18}
+            color={item.type === "debit" ? Colors.success : Colors.danger}
+          />
+        </View>
+        <View style={styles.transactionInfo}>
+          <Text style={styles.transactionType}>
+            {item.type === "debit" ? "مدين (له)" : "دائن (عليه)"}
+          </Text>
+          {!!item.description && (
+            <Text style={styles.transactionDesc}>{item.description}</Text>
+          )}
+        </View>
+        <View style={styles.transactionRight}>
+          <Text
+            style={[
+              styles.transactionAmount,
+              {
+                color: item.type === "debit" ? Colors.success : Colors.danger,
+              },
+            ]}
+          >
+            {item.type === "debit" ? "+" : "-"} {formatAmount(item.amount)}
+          </Text>
+          <Text style={styles.transactionDate}>
+            {new Date(item.date).toLocaleDateString("ar-SA")}
+          </Text>
+        </View>
       </View>
-    </Pressable>
+      <View style={styles.transactionActions}>
+        <Pressable
+          style={({ pressed }) => [
+            styles.actionBtn,
+            styles.editBtn,
+            pressed && { opacity: 0.7 },
+          ]}
+          onPress={() => handleEditTransaction(item)}
+        >
+          <Ionicons name="create-outline" size={16} color={Colors.primary} />
+          <Text style={[styles.actionBtnText, { color: Colors.primary }]}>
+            تعديل
+          </Text>
+        </Pressable>
+        <Pressable
+          style={({ pressed }) => [
+            styles.actionBtn,
+            styles.deleteBtn,
+            pressed && { opacity: 0.7 },
+          ]}
+          onPress={() => handleDeleteTransaction(item)}
+        >
+          <Ionicons name="trash-outline" size={16} color={Colors.danger} />
+          <Text style={[styles.actionBtnText, { color: Colors.danger }]}>
+            حذف
+          </Text>
+        </Pressable>
+      </View>
+    </View>
   );
 
   return (
@@ -393,12 +431,41 @@ const styles = StyleSheet.create({
     color: Colors.white,
   },
   transactionCard: {
-    flexDirection: "row",
-    alignItems: "center",
     backgroundColor: Colors.card,
     borderRadius: 14,
     padding: 14,
     marginBottom: 8,
+  },
+  transactionMain: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  transactionActions: {
+    flexDirection: "row",
+    justifyContent: "flex-end",
+    gap: 8,
+    marginTop: 10,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: Colors.border,
+  },
+  actionBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  editBtn: {
+    backgroundColor: Colors.primaryLight,
+  },
+  deleteBtn: {
+    backgroundColor: Colors.dangerLight,
+  },
+  actionBtnText: {
+    fontFamily: "Cairo_600SemiBold",
+    fontSize: 12,
   },
   transactionIcon: {
     width: 40,

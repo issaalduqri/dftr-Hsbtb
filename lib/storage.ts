@@ -86,6 +86,18 @@ export async function addTransaction(transaction: Omit<Transaction, "id" | "crea
   return newTransaction;
 }
 
+export async function updateTransaction(
+  id: string,
+  updates: Partial<Omit<Transaction, "id" | "createdAt">>
+): Promise<Transaction | null> {
+  const transactions = await getTransactions();
+  const index = transactions.findIndex((t) => t.id === id);
+  if (index === -1) return null;
+  transactions[index] = { ...transactions[index], ...updates };
+  await saveTransactions(transactions);
+  return transactions[index];
+}
+
 export async function deleteTransaction(id: string): Promise<void> {
   const transactions = await getTransactions();
   await saveTransactions(transactions.filter((t) => t.id !== id));

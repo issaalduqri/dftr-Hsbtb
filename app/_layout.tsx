@@ -50,6 +50,15 @@ function RootLayoutNav() {
           headerShown: false,
         }}
       />
+      <Stack.Screen
+        name="edit-transaction"
+        options={{
+          presentation: "formSheet",
+          sheetAllowedDetents: [0.75],
+          sheetGrabberVisible: true,
+          headerShown: false,
+        }}
+      />
     </Stack>
   );
 }
